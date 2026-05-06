@@ -7,7 +7,7 @@ I created this script for myself and other Arch Linux users who wish to thin the
 If you have a long list of explicitly installed packages, and have either on accident, through laziness, or knowledge gaps installed (optional) dependencies as explicit, and now the list has grown so large that sifting through them one by one is keeping you from cleaning your installed package list, then this script is for you!
 
 ### What this script does
-This script will go through your list of explicitly installed packages, and if that package is required by another package, it will be collected in an array, to be marked as a dependecy instead. If it is only optionally required, the script will ask you if you wish it marked as a dependency or not.
+This script will go through your list of explicitly installed packages, and if that package is required by another package, it will be collected in an array, to be marked as a dependecy instead. If it is only optionally required, the script will ask you if you wish it marked as a dependency or not. You can also have the script ask for confirmation for all dependencies instead of only optionally required dependencies.
 
 When the end of the package list is reached, you will have the chance to review the list of packages that will be marked dependencies.
 
