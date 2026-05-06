@@ -64,6 +64,22 @@ function yes_or_no {
 	done
 }
 
+function yes_or_no_echo {
+	while true; do
+		read -rp "$* [y/N]: " yn
+		case $yn in
+		[Yy]*)
+			echo 0
+			return 0
+			;;
+		*)
+			echo 1
+			return 1
+			;;
+		esac
+	done
+}
+
 # Function to print number of explicitly installed packages before and after the script ran
 # as well as saving the list of modified packages to their respecitve log files
 function print_changes {
@@ -103,7 +119,7 @@ function apply_package_changes {
 #echo "Disclaimer: Dependency cycles are not detected by this script.
 #Potentially necessary packages may be marked as dependencies as a result."
 echo "Welcome to DepMark for Arch Linux.
-This script will read your package list and mark any
+This script will read your package list and, by default, mark any
 explicitly required packages as dependencies if they are
 required by another package. You may also choose to mark any
 packages that are only optionally required by another package
@@ -120,6 +136,9 @@ after the script is finished.
 User discretion is advised."
 yes_or_no "Continue?" || exit 1
 
+askForRequired=$(yes_or_no_echo "Ask for confirmation for each explicitly required package as well?")
+#echo "askForRequired=$askForRequired"
+
 # Read explicitly installed packages from pacman
 echo "Reading explicitly installed packages from pacman"
 packages=$(pacman -Qeq | tr '\n' ' ')
@@ -127,13 +146,18 @@ packages=($packages)
 explicitlyInstalledPackagesPre=$(pacman -Qe | wc -l)
 # Debug option
 #packages=(wget yad yay)
+#packages=(winetricks)
 
 # Loop for every package
 for package in "${packages[@]}"; do {
 	# Check if package is hard required by any other package, if yes, mark as dependency
 	if [[ ! $(pacman -Qi "$package" | grep "Required By" | cut -d':' -f2) = " None" ]]; then {
 		echo "${bold}$package${normal}: required by ${bold}$(pacman -Qi "$package" | grep "Required By" | cut -d':' -f2)${normal}"
-		packagesRequiredMarkedList+=("$package")
+		if [[ $askForRequired -eq 0 ]]; then
+			yes_or_no "Mark package ${bold}$package${normal} as dependency?" && packagesRequiredMarkedList+=("$package") || echo "Package $package not marked"
+		else
+			packagesRequiredMarkedList+=("$package")
+		fi
 	}; else {
 		# Check if package is optionally required by any package, if yes, ask user if to mark as dependency or not
 		if [[ ! $(pacman -Qi "$package" | grep "Optional For" | cut -d':' -f2) = " None" ]]; then {
