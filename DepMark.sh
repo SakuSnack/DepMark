@@ -25,8 +25,10 @@
 
 # This script is meant to only run interactively
 if [[ ! -t 1 ]]; then
-	myname=$(echo "$0" | rev | cut -d'/' -f1 | rev)
-	notify-send -t 6000 -i error -a "$myname" "This script can only be run interactively in a terminal."
+	if [ "$(command -v notify-send)" ]; then
+		myname=$(echo "$0" | rev | cut -d'/' -f1 | rev)
+		notify-send -t 6000 -i error -a "$myname" "This script can only be run interactively in a terminal."
+	fi
 	exit 2
 fi
 
@@ -66,15 +68,15 @@ function yes_or_no {
 
 function yes_or_no_echo {
 	while true; do
-		read -rp "$* [y/N]: " yn
+		read -rp "$* [Y/n]: " yn
 		case $yn in
-		[Yy]*)
-			echo 0
-			return 0
-			;;
-		*)
+		[Nn]*)
 			echo 1
 			return 1
+			;;
+		*)
+			echo 0
+			return 0
 			;;
 		esac
 	done
